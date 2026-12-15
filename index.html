@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Support Ticket Triage AI — Workflow Automation Demo</title>
+<meta name="description" content="AI-style support ticket triage: classify category, priority, sentiment and SLA, assign the right team, and draft English and Arabic replies.">
+<style>
+  :root{
+    --bg:#06110c; --bg2:#0a1d13; --panel:#0d2417; --panel2:#102c1c;
+    --line:#1e4630; --text:#eef7f0; --muted:#a9c4b2; --accent:#2ee06f;
+    --accent2:#b7f34d; --gold:#f4c95d; --red:#ff6b6b; --orange:#ffb454;
+    --blue:#63c7ff; --radius:18px; --shadow:0 18px 50px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--text); font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%,rgba(46,224,111,.20),transparent 60%),
+      radial-gradient(700px 420px at -10% 20%,rgba(244,201,93,.10),transparent 55%),
+      linear-gradient(180deg,var(--bg),var(--bg2));
+    min-height:100vh;
+  }
+  a{color:var(--accent)}
+  .wrap{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:28px 0 54px}
+  header{display:flex;justify-content:space-between;gap:20px;align-items:flex-start;margin-bottom:22px}
+  .eyebrow{color:var(--accent);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.76rem}
+  h1{font-size:clamp(2rem,5vw,4rem);line-height:.98;margin:8px 0 12px;max-width:760px}
+  h1 span{color:var(--accent)}
+  .lead{color:var(--muted);font-size:1.05rem;line-height:1.65;max-width:760px;margin:0}
+  .badge{flex:0 0 auto;background:rgba(46,224,111,.12);border:1px solid var(--line);border-radius:999px;padding:10px 14px;color:#dfffe9;font-weight:700}
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0}
+  .step{background:rgba(13,36,23,.86);border:1px solid var(--line);border-radius:16px;padding:16px;transition:.25s}
+  .step b{display:block;margin:8px 0 4px}.step p{margin:0;color:var(--muted);font-size:.92rem;line-height:1.45}
+  .step .icon{font-size:1.45rem}.step.active{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 12px 30px rgba(46,224,111,.14)}
+  .grid{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:18px;align-items:start}
+  .card{background:linear-gradient(180deg,rgba(16,44,28,.96),rgba(10,29,19,.96));border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h2,.card h3{margin:0 0 6px}.sub{color:var(--muted);line-height:1.55;margin:0 0 18px}
+  label{display:block;font-weight:750;margin:14px 0 7px;font-size:.92rem}
+  input,select,textarea{
+    width:100%;border:1px solid #28543a;background:#07170f;color:var(--text);border-radius:12px;
+    padding:12px 13px;font:inherit;outline:none;transition:.2s
+  }
+  textarea{min-height:132px;resize:vertical;line-height:1.55}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(46,224,111,.16)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  button{border:0;border-radius:999px;padding:12px 17px;font:inherit;font-weight:850;cursor:pointer;transition:.2s}
+  button:hover{transform:translateY(-1px)} button:active{transform:translateY(0)}
+  .primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#04140a}
+  .ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .ghost:hover{border-color:var(--accent)}
+  .result-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+  .ticket-id{color:var(--muted);font-size:.9rem}.priority{font-size:1.05rem;font-weight:900;padding:9px 13px;border-radius:999px;white-space:nowrap}
+  .p1{background:rgba(255,107,107,.16);color:#ffb1b1;border:1px solid rgba(255,107,107,.45)}
+  .p2{background:rgba(255,180,84,.15);color:#ffd29b;border:1px solid rgba(255,180,84,.45)}
+  .p3{background:rgba(99,199,255,.13);color:#b7e5ff;border:1px solid rgba(99,199,255,.4)}
+  .p4{background:rgba(46,224,111,.13);color:#baffd0;border:1px solid rgba(46,224,111,.4)}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .metric{background:rgba(7,23,15,.72);border:1px solid var(--line);border-radius:15px;padding:14px;min-height:92px}
+  .metric small{display:block;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:800;margin-bottom:7px}
+  .metric strong{font-size:1.02rem;line-height:1.35}.metric span{display:block;color:var(--muted);margin-top:4px;font-size:.9rem;line-height:1.4}
+  .confidence{height:9px;background:#07170f;border-radius:999px;overflow:hidden;margin-top:9px;border:1px solid var(--line)}
+  .confidence i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:inherit}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+  .tag{background:rgba(46,224,111,.11);border:1px solid var(--line);color:#d9ffe5;border-radius:999px;padding:6px 10px;font-size:.86rem;font-weight:700}
+  .next{background:rgba(244,201,93,.10);border:1px solid rgba(244,201,93,.35);border-radius:15px;padding:15px;line-height:1.55}
+  .next b{color:var(--gold)}
+  .tabs{display:flex;gap:8px;margin:20px 0 10px;flex-wrap:wrap}
+  .tab{background:#07170f;color:var(--muted);border:1px solid var(--line);padding:9px 14px}
+  .tab.active{background:var(--accent);color:#04140a;border-color:var(--accent)}
+  .reply{background:#f7fbf7;color:#102016;border-radius:16px;padding:18px;line-height:1.7;white-space:pre-wrap;min-height:190px}
+  .reply[dir="rtl"]{text-align:right;font-size:1.03rem}
+  .dashboard{margin-top:18px}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0}
+  .stat{background:rgba(7,23,15,.72);border:1px solid var(--line);border-radius:16px;padding:16px}
+  .stat strong{display:block;font-size:1.8rem;line-height:1}.stat span{color:var(--muted);font-size:.9rem}
+  .queue{display:grid;gap:10px}
+  .queue-item{
+    width:100%;text-align:left;background:rgba(7,23,15,.72);color:var(--text);border:1px solid var(--line);
+    border-radius:15px;padding:14px;display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center
+  }
+  .queue-item:hover,.queue-item.selected{border-color:var(--accent)}
+  .queue-item small{color:var(--muted);display:block;margin-top:3px;line-height:1.4}
+  .queue-item .meta{text-align:right;color:var(--muted);font-size:.9rem;line-height:1.45}
+  .empty{color:var(--muted);border:1px dashed var(--line);border-radius:15px;padding:22px;text-align:center}
+  footer{color:var(--muted);text-align:center;margin-top:26px;line-height:1.6}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);background:#eaffef;color:#07170f;font-weight:850;padding:12px 17px;border-radius:999px;box-shadow:var(--shadow);transition:.3s;z-index:20}
+  .toast.show{transform:translate(-50%,0)}
+  @media(max-width:900px){
+    header{display:block}.badge{display:inline-block;margin-top:16px}
+    .steps{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}
+  }
+  @media(max-width:600px){
+    .wrap{width:calc(100% - 22px);padding-top:18px}.card{padding:16px}
+    .two,.metrics{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}
+    .stats{grid-template-columns:1fr 1fr}.result-head{display:block}.priority{display:inline-block;margin-top:12px}
+    .queue-item{grid-template-columns:1fr}.queue-item .meta{text-align:left}
+    .actions button{flex:1 1 100%}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <div>
+      <div class="eyebrow">AI Automation Workflow</div>
+      <h1>Support Ticket <span>Triage AI</span></h1>
+      <p class="lead">Turn incoming customer messages into prioritised, assigned tickets with SLA targets and ready-to-send English and Arabic replies — so urgent customers never wait behind routine questions.</p>
+    </div>
+    <div class="badge">⚡ Live workflow demo</div>
+  </header>
+
+  <section class="steps" aria-label="Automation workflow">
+    <article class="step" id="step1"><span class="icon">📥</span><b>1. Ticket captured</b><p>WhatsApp, email, live chat, phone or social message enters one queue.</p></article>
+    <article class="step" id="step2"><span class="icon">🧠</span><b>2. AI classification</b><p>Category, sentiment, urgency and confidence are detected automatically.</p></article>
+    <article class="step" id="step3"><span class="icon">🎯</span><b>3. Team + SLA</b><p>The ticket is routed to the right team with a clear response deadline.</p></article>
+    <article class="step" id="step4"><span class="icon">💬</span><b>4. Reply drafted</b><p>Professional English and Arabic replies are ready for agent approval.</p></article>
+  </section>
+
+  <section class="grid">
+    <form class="card" id="ticketForm">
+      <h2>New customer ticket</h2>
+      <p class="sub">Paste a real-style customer message. The demo analyses it instantly in your browser.</p>
+
+      <label for="customer">Customer name</label>
+      <input id="customer" name="customer" value="Sara Ahmed" autocomplete="name" required>
+
+      <div class="two">
+        <div>
+          <label for="order">Order / reference</label>
+          <input id="order" name="order" value="LM-1024" placeholder="e.g. ORD-2048">
+        </div>
+        <div>
+          <label for="channel">Channel</label>
+          <select id="channel" name="channel">
+            <option selected>WhatsApp</option>
+            <option>Email</option>
+            <option>Live chat</option>
+            <option>Phone</option>
+            <option>Instagram</option>
+            <option>Facebook</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="language">Customer language</label>
+      <select id="language" name="language">
+        <option selected>English</option>
+        <option>Arabic</option>
+        <option>French</option>
+        <option>Darija</option>
+        <option>Mixed</option>
+      </select>
+
+      <label for="message">Customer message</label>
+      <textarea id="message" name="message" required>My order is 5 days late and nobody replied to me. This is urgent — please tell me where my delivery is today or I want a refund.</textarea>
+
+      <div class="actions">
+        <button class="primary" type="submit">Run AI triage →</button>
+        <button class="ghost" type="button" id="sampleBtn">Load sample tickets</button>
+      </div>
+    </form>
+
+    <section class="card" aria-live="polite">
+      <div class="result-head">
+        <div>
+          <h2 id="resultTitle">Triage result</h2>
+          <div class="ticket-id" id="ticketMeta">Run the automation or select a ticket from the dashboard.</div>
+        </div>
+        <div class="priority p3" id="priorityBadge">Waiting</div>
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><small>Category</small><strong id="category">—</strong><span id="categoryNote">Detected intent</span></div>
+        <div class="metric"><small>Sentiment</small><strong id="sentiment">—</strong><span id="sentimentNote">Customer tone</span></div>
+        <div class="metric"><small>Urgency</small><strong id="urgency">—</strong><span id="urgencyNote">Response pressure</span></div>
+        <div class="metric"><small>Assigned team</small><strong id="team">—</strong><span id="teamNote">Best owner</span></div>
+        <div class="metric"><small>SLA target</small><strong id="sla">—</strong><span id="slaDue">First response deadline</span></div>
+        <div class="metric"><small>AI confidence</small><strong id="confidenceText">—</strong><div class="confidence"><i id="confidenceBar" style="width:0%"></i></div></div>
+      </div>
+
+      <div class="tags" id="tags"></div>
+      <div class="next" id="nextAction"><b>Next action:</b> Analyse a ticket to generate the recommended handling step.</div>
+
+      <div class="tabs" role="tablist" aria-label="Reply language">
+        <button class="tab active" type="button" data-lang="en">English reply</button>
+        <button class="tab" type="button" data-lang="ar">الرد بالعربية</button>
+      </div>
+      <div class="reply" id="replyBox">Your drafted reply will appear here.</div>
+      <div class="actions">
+        <button class="primary" type="button" id="copyReplyBtn">Copy reply</button>
+        <button class="ghost" type="button" id="exportBtn">Download tickets CSV</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="card dashboard">
+    <h2>Support dashboard</h2>
+    <p class="sub">Sample queue included. Click any ticket to inspect its triage and reply draft. New analysed tickets are added automatically.</p>
+    <div class="stats">
+      <div class="stat"><strong id="statTotal">0</strong><span>Total tickets</span></div>
+      <div class="stat"><strong id="statCritical">0</strong><span>P1 critical</span></div>
+      <div class="stat"><strong id="statHigh">0</strong><span>P2 high</span></div>
+      <div class="stat"><strong id="statNegative">0</strong><span>Negative sentiment</span></div>
+      <div class="stat"><strong id="statSla">—</strong><span>Fastest SLA</span></div>
+    </div>
+    <div class="queue" id="queue"></div>
+    <div class="actions">
+      <button class="ghost" type="button" id="clearBtn">Clear queue</button>
+    </div>
+  </section>
+
+  <footer>Built as an e-commerce customer-service automation demo • Human approval stays in control before any reply is sent.</footer>
+</main>
+<div class="toast" id="toast">Copied ✓</div>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+}[ch]));
+
+const CATEGORY_RULES = [
+  {
+    name:"Refund / Return", team:"Billing & Refunds", weight:34,
+    words:["refund","return","money back","chargeback","remboursement","retour","استرداد","استرجاع","إرجاع","رجعو ليا","فلوسي"],
+    action:"Verify payment and return eligibility, then confirm the refund amount and timeline to the customer."
+  },
+  {
+    name:"Delivery / Shipping", team:"Logistics", weight:30,
+    words:["delivery","shipping","late","delayed","tracking","courier","arrive","livraison","retard","توصيل","شحن","تأخر","وصل","الطلبية"],
+    action:"Check carrier tracking immediately and send the customer a concrete delivery update, not a generic apology."
+  },
+  {
+    name:"Payment / Billing", team:"Payments", weight:32,
+    words:["payment","paid","card","charged","invoice","billing","paiement","facture","دفع","بطاقة","فاتورة","خلصت","تم الخصم","خصم","مرتين"],
+    action:"Review the payment record and confirm whether the charge succeeded, failed, or needs reversal."
+  },
+  {
+    name:"Product / Quality", team:"Quality Assurance", weight:26,
+    words:["broken","damaged","wrong item","defect","quality","size","color","cassé","endommagé","couleur","taille","مكسور","تالف","عيب","مقاس","لون"],
+    action:"Request a clear photo if needed, compare it with the order, and offer replacement or return according to policy."
+  },
+  {
+    name:"Account / Login", team:"Technical Support", weight:22,
+    words:["login","password","account","sign in","locked","compte","mot de passe","حساب","كلمة المرور","تسجيل الدخول"],
+    action:"Verify identity safely and guide the customer through account recovery without asking for their password."
+  },
+  {
+    name:"Order Change / Cancellation", team:"Order Operations", weight:28,
+    words:["cancel","change address","change my order","modify","annuler","modifier","إلغاء","تغيير العنوان","بدل"],
+    action:"Check whether the order has shipped; if not, apply the change and confirm the updated details in writing."
+  },
+  {
+    name:"General Inquiry", team:"Customer Support", weight:10,
+    words:["price","available","stock","information","question","prix","disponible","سعر","متوفر","معلومات","سؤال"],
+    action:"Answer the question directly and include the next step or product link the customer needs."
+  }
+];
+
+const URGENCY_WORDS = ["urgent","immediately","today","now","asap","emergency","still waiting","nobody replied","no reply","5 days","week","twice","double charged","عاجل","اليوم","الآن","ضروري","مرتين","immédiatement"];
+const NEGATIVE_WORDS = ["angry","terrible","awful","bad","disappointed","frustrated","unacceptable","worst","complaint","nobody replied","no reply","still waiting","غاضب","سيء","محبط","غير مقبول","شكوى","mécontent","inacceptable"];
+const POSITIVE_WORDS = ["thank","thanks","great","excellent","happy","perfect","love","شكرا","ممتاز","رائع","سعيد","merci","parfait"];
+
+let tickets = [];
+let selectedId = null;
+let replyLanguage = "en";
+let currentTicket = null;
+let sequence = 1048;
+
+function includesAny(text, words){
+  return words.filter(word => text.includes(word.toLowerCase()));
+}
+
+function detectSentiment(text){
+  const negative = includesAny(text, NEGATIVE_WORDS);
+  const positive = includesAny(text, POSITIVE_WORDS);
+  const exclamations = (text.match(/!/g) || []).length;
+  if (negative.length >= 2 || (negative.length && exclamations >= 2)) {
+    return {label:"😡 Frustrated", score:28, note:"Escalation risk — acknowledge first", hits:negative};
+  }
+  if (negative.length) return {label:"😟 Negative", score:18, note:"Needs empathy and a clear fix", hits:negative};
+  if (positive.length) return {label:"😊 Positive", score:-8, note:"Friendly tone", hits:positive};
+  return {label:"😐 Neutral", score:0, note:"Factual customer tone", hits:[]};
+}
+
+function classify(data){
+  const text = `${data.message} ${data.order}`.toLowerCase();
+  const scored = CATEGORY_RULES.map(rule => {
+    const hits = includesAny(text, rule.words);
+    return {...rule, hits, matchScore:hits.length * 18 + (hits.length ? rule.weight : 0)};
+  }).sort((a,b) => b.matchScore - a.matchScore);
+
+  const best = scored[0].hits.length ? scored[0] : CATEGORY_RULES[CATEGORY_RULES.length - 1];
+  const sentiment = detectSentiment(text);
+  const urgencyHits = includesAny(text, URGENCY_WORDS);
+  const exclamations = Math.min((data.message.match(/!/g) || []).length, 3);
+  const channelBoost = ["Phone","WhatsApp","Live chat"].includes(data.channel) ? 7 : 0;
+  const orderBoost = data.order.trim() ? 5 : 0;
+
+  let score = best.weight + Math.min(best.hits.length * 4, 12) + urgencyHits.length * 13 + sentiment.score + exclamations * 4 + channelBoost + orderBoost;
+  score = Math.max(5, Math.min(100, score));
+
+  let priority, urgency, slaHours;
+  if (score >= 82) { priority="P1 · Critical"; urgency="🔴 Critical"; slaHours=1; }
+  else if (score >= 62) { priority="P2 · High"; urgency="🟠 High"; slaHours=4; }
+  else if (score >= 38) { priority="P3 · Medium"; urgency="🟡 Medium"; slaHours=24; }
+  else { priority="P4 · Low"; urgency="🟢 Low"; slaHours=48; }
+
+  const confidence = Math.min(97, 58 + best.hits.length * 11 + urgencyHits.length * 4 + (data.order.trim() ? 5 : 0));
+  const due = new Date(Date.now() + slaHours * 60 * 60 * 1000);
+
+  return {
+    ...data,
+    id:`SUP-${sequence++}`,
+    createdAt:new Date(),
+    category:best.name,
+    team:best.team,
+    action:best.action,
+    sentiment:sentiment.label,
+    sentimentNote:sentiment.note,
+    urgency,
+    priority,
+    priorityCode:priority.slice(0,2),
+    score,
+    slaHours,
+    slaLabel:slaHours === 1 ? "1 hour" : `${slaHours} hours`,
+    due,
+    confidence,
+    tags:[
+      best.name,
+      data.channel,
+      data.language,
+      ...best.hits.slice(0,3),
+      ...urgencyHits.slice(0,2)
+    ].filter(Boolean)
+  };
+}
+
+function firstName(name){
+  return String(name || "there").trim().split(/\s+/)[0] || "there";
+}
+
+function replyDraft(ticket, lang){
+  const name = firstName(ticket.customer);
+  const orderEn = ticket.order ? ` for order ${ticket.order}` : "";
+  const orderAr = ticket.order ? ` بخصوص الطلب ${ticket.order}` : "";
+  const categoryEn = {
+    "Refund / Return":"I have sent your request to our Billing & Refunds team to verify the payment and confirm your refund timeline.",
+    "Delivery / Shipping":"I have escalated this to our Logistics team to check the courier tracking and confirm the exact delivery status.",
+    "Payment / Billing":"I have sent this to our Payments team to review the transaction and confirm the billing status.",
+    "Product / Quality":"I have sent this to our Quality team to review the item details and confirm the best solution, such as replacement or return.",
+    "Account / Login":"I have sent this to Technical Support to help you recover access safely. Please never share your password with anyone.",
+    "Order Change / Cancellation":"I have sent this to Order Operations to check whether the order can still be changed or cancelled before shipping.",
+    "General Inquiry":"I have passed your question to Customer Support so you receive a clear and complete answer."
+  }[ticket.category];
+
+  const categoryAr = {
+    "Refund / Return":"لقد أرسلت طلبك إلى فريق الفوترة والاسترداد للتحقق من الدفع وتأكيد مدة استرجاع المبلغ.",
+    "Delivery / Shipping":"لقد صعّدت الموضوع إلى فريق التوصيل للتحقق من تتبع شركة الشحن وتأكيد حالة التسليم بدقة.",
+    "Payment / Billing":"لقد أرسلت الموضوع إلى فريق الدفع لمراجعة العملية وتأكيد حالة الفوترة.",
+    "Product / Quality":"لقد أرسلت الموضوع إلى فريق الجودة لمراجعة تفاصيل المنتج وتأكيد الحل المناسب، مثل الاستبدال أو الإرجاع.",
+    "Account / Login":"لقد أرسلت الموضوع إلى الدعم التقني لمساعدتك على استرجاع الحساب بأمان. من فضلك لا تشارك كلمة المرور مع أي شخص.",
+    "Order Change / Cancellation":"لقد أرسلت الموضوع إلى فريق العمليات للتحقق مما إذا كان ما يزال ممكناً تغيير الطلب أو إلغاؤه قبل الشحن.",
+    "General Inquiry":"لقد مررت سؤالك إلى فريق خدمة العملاء حتى تتوصل بإجابة واضحة وكاملة."
+  }[ticket.category];
+
+  if (lang === "ar") {
+    return `مرحباً ${name}،\n\nشكراً لتواصلك معنا${orderAr}. أعتذر عن الإزعاج، وأفهم أهمية حل هذا الموضوع بسرعة.\n\n${categoryAr}\n\nسنرد عليك بتحديث واضح خلال ${ticket.slaHours === 1 ? "ساعة واحدة" : ticket.slaHours + " ساعات"} كحد أقصى. إذا توفرت لديك أي معلومة إضافية، يمكنك إرسالها هنا وسنضيفها مباشرة إلى ملفك.\n\nمع الشكر،\nفريق خدمة العملاء`;
+  }
+
+  return `Hi ${name},\n\nThank you for contacting us${orderEn}. I’m sorry for the inconvenience, and I understand this needs a clear update.\n\n${categoryEn}\n\nWe will reply with a confirmed update within ${ticket.slaLabel}. If you have any additional detail, please send it here and we will add it directly to your case.\n\nKind regards,\nCustomer Support Team`;
+}
+
+function animateSteps(){
+  [1,2,3,4].forEach((n,i) => {
+    const el = $("step" + n);
+    el.classList.remove("active");
+    setTimeout(() => el.classList.add("active"), i * 180);
+    setTimeout(() => el.classList.remove("active"), 1300 + i * 120);
+  });
+  if (navigator.vibrate) navigator.vibrate(18);
+}
+
+function renderTicket(ticket){
+  currentTicket = ticket;
+  selectedId = ticket.id;
+  $("resultTitle").textContent = `${ticket.customer} — ${ticket.category}`;
+  $("ticketMeta").textContent = `${ticket.id} • ${ticket.channel} • ${ticket.language}${ticket.order ? " • " + ticket.order : ""} • Score ${ticket.score}/100`;
+  const badge = $("priorityBadge");
+  badge.textContent = ticket.priority;
+  badge.className = "priority " + ticket.priorityCode.toLowerCase();
+  $("category").textContent = ticket.category;
+  $("categoryNote").textContent = "Detected customer intent";
+  $("sentiment").textContent = ticket.sentiment;
+  $("sentimentNote").textContent = ticket.sentimentNote;
+  $("urgency").textContent = ticket.urgency;
+  $("urgencyNote").textContent = `Triage score ${ticket.score}/100`;
+  $("team").textContent = ticket.team;
+  $("teamNote").textContent = "Automatically assigned";
+  $("sla").textContent = ticket.slaLabel;
+  $("slaDue").textContent = "Due " + ticket.due.toLocaleString([], {dateStyle:"medium", timeStyle:"short"});
+  $("confidenceText").textContent = ticket.confidence + "%";
+  $("confidenceBar").style.width = ticket.confidence + "%";
+  $("tags").innerHTML = ticket.tags.map(tag => `<span class="tag">${escapeHtml(tag)}</span>`).join("");
+  $("nextAction").innerHTML = `<b>Next action:</b> ${escapeHtml(ticket.action)}`;
+  renderReply();
+  renderQueue();
+}
+
+function renderReply(){
+  if (!currentTicket) return;
+  const box = $("replyBox");
+  box.textContent = replyDraft(currentTicket, replyLanguage);
+  box.dir = replyLanguage === "ar" ? "rtl" : "ltr";
+  document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab.dataset.lang === replyLanguage));
+}
+
+function renderQueue(){
+  $("statTotal").textContent = tickets.length;
+  $("statCritical").textContent = tickets.filter(t => t.priorityCode === "P1").length;
+  $("statHigh").textContent = tickets.filter(t => t.priorityCode === "P2").length;
+  $("statNegative").textContent = tickets.filter(t => /Frustrated|Negative/.test(t.sentiment)).length;
+  $("statSla").textContent = tickets.length ? Math.min(...tickets.map(t => t.slaHours)) + "h" : "—";
+
+  if (!tickets.length) {
+    $("queue").innerHTML = `<div class="empty">No tickets yet. Run AI triage or load the sample queue.</div>`;
+    return;
+  }
+
+  $("queue").innerHTML = tickets.map(ticket => `
+    <button type="button" class="queue-item ${ticket.id === selectedId ? "selected" : ""}" data-ticket="${escapeHtml(ticket.id)}">
+      <span><strong>${escapeHtml(ticket.id)}</strong><small>${escapeHtml(ticket.priority)}</small></span>
+      <span><strong>${escapeHtml(ticket.customer)} — ${escapeHtml(ticket.category)}</strong>
+      <small>${escapeHtml(ticket.message.slice(0,130))}${ticket.message.length > 130 ? "…" : ""}</small></span>
+      <span class="meta">${escapeHtml(ticket.team)}<br>SLA ${escapeHtml(ticket.slaLabel)}<br>${escapeHtml(ticket.sentiment)}</span>
+    </button>
+  `).join("");
+
+  document.querySelectorAll("[data-ticket]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const ticket = tickets.find(t => t.id === btn.dataset.ticket);
+      if (ticket) renderTicket(ticket);
+    });
+  });
+}
+
+function sampleTickets(){
+  return [
+    {
+      customer:"Sara Ahmed", order:"LM-1024", channel:"WhatsApp", language:"English",
+      message:"My order is 5 days late and nobody replied to me. This is urgent — please tell me where my delivery is today or I want a refund."
+    },
+    {
+      customer:"Omar Benali", order:"ORD-7781", channel:"Email", language:"Arabic",
+      message:"مرحباً، تم خصم المبلغ من بطاقتي مرتين وأريد استرداد المبلغ الإضافي. هذا عاجل من فضلكم."
+    },
+    {
+      customer:"Lina Martin", order:"ORD-5520", channel:"Instagram", language:"French",
+      message:"Bonjour, le produit reçu est endommagé et la couleur est différente. Pouvez-vous m'aider pour un retour ?"
+    },
+    {
+      customer:"Youssef El Amrani", order:"", channel:"Live chat", language:"Darija",
+      message:"Salam, bghit n3raf wach had lmontaj متوفر w ch7al taman dyalo? Merci."
+    },
+    {
+      customer:"Emma Wilson", order:"ORD-9012", channel:"Email", language:"English",
+      message:"Thank you, the delivery was excellent. Could you please send me the invoice for my records?"
+    }
+  ].map(classify);
+}
+
+function loadSamples(selectFirst = true){
+  tickets = sampleTickets();
+  if (selectFirst && tickets.length) renderTicket(tickets[0]);
+  else renderQueue();
+}
+
+function csvCell(value){
+  return `"${String(value ?? "").replace(/"/g, '""')}"`;
+}
+
+function downloadCsv(){
+  if (!tickets.length) { showToast("No tickets to export"); return; }
+  const headers = ["Ticket ID","Created","Customer","Order","Channel","Language","Category","Priority","Sentiment","Urgency","Assigned Team","SLA Hours","SLA Due","Confidence","Message","English Reply","Arabic Reply"];
+  const rows = tickets.map(t => [
+    t.id, t.createdAt.toISOString(), t.customer, t.order, t.channel, t.language,
+    t.category, t.priority, t.sentiment, t.urgency, t.team, t.slaHours,
+    t.due.toISOString(), t.confidence + "%", t.message,
+    replyDraft(t,"en"), replyDraft(t,"ar")
+  ]);
+  const csv = "\uFEFF" + [headers, ...rows].map(row => row.map(csvCell).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "support-tickets-triage.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast("CSV downloaded ✓");
+}
+
+async function copyReply(){
+  if (!currentTicket) { showToast("Analyse a ticket first"); return; }
+  const text = replyDraft(currentTicket, replyLanguage);
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (_) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  showToast("Reply copied ✓");
+}
+
+let toastTimer;
+function showToast(message){
+  const toast = $("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+}
+
+$("ticketForm").addEventListener("submit", event => {
+  event.preventDefault();
+  const ticket = classify({
+    customer:$("customer").value.trim(),
+    order:$("order").value.trim(),
+    channel:$("channel").value,
+    language:$("language").value,
+    message:$("message").value.trim()
+  });
+  tickets.unshift(ticket);
+  animateSteps();
+  renderTicket(ticket);
+  showToast(`${ticket.id} triaged ✓`);
+});
+
+$("sampleBtn").addEventListener("click", () => {
+  loadSamples(true);
+  animateSteps();
+  showToast("Sample tickets loaded ✓");
+});
+
+$("clearBtn").addEventListener("click", () => {
+  tickets = [];
+  currentTicket = null;
+  selectedId = null;
+  $("resultTitle").textContent = "Triage result";
+  $("ticketMeta").textContent = "Queue cleared. Run AI triage or load sample tickets.";
+  $("priorityBadge").textContent = "Waiting";
+  $("priorityBadge").className = "priority p3";
+  ["category","sentiment","urgency","team","sla","confidenceText"].forEach(id => $(id).textContent = "—");
+  $("confidenceBar").style.width = "0%";
+  $("tags").innerHTML = "";
+  $("nextAction").innerHTML = "<b>Next action:</b> Analyse a ticket to generate the recommended handling step.";
+  $("replyBox").textContent = "Your drafted reply will appear here.";
+  renderQueue();
+});
+
+document.querySelectorAll(".tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    replyLanguage = tab.dataset.lang;
+    renderReply();
+  });
+});
+
+$("copyReplyBtn").addEventListener("click", copyReply);
+$("exportBtn").addEventListener("click", downloadCsv);
+
+loadSamples(true);
+</script>
+</body>
+</html>
