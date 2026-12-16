@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Support Ticket Triage AI — Workflow Automation Demo</title>
 <meta name="description" content="AI-style support ticket triage: classify category, priority, sentiment and SLA, assign the right team, and draft English and Arabic replies.">
-<meta property="og:type" content="website"> <meta property="og:title" content="Support Ticket Triage AI — Workflow Automation Demo"> <meta property="og:description" content="AI-style support ticket triage: classify category, priority, sentiment and SLA, assign the right team, and draft English and Arabic replies."> <meta property="og:url" content="https://issamzedka.github.io/support-ticket-triage/"> <meta property="og:image" content="https://issamzedka.github.io/support-ticket-triage/cover.jpg"> <meta name="twitter:card" content="summary_large_image"> <meta name="twitter:image" content="https://issamzedka.github.io/support-ticket-triage/cover.jpg"> <style>
+<style>
   :root{
     --bg:#06110c; --bg2:#0a1d13; --panel:#0d2417; --panel2:#102c1c;
     --line:#1e4630; --text:#eef7f0; --muted:#a9c4b2; --accent:#2ee06f;
@@ -99,8 +99,29 @@
     .queue-item{grid-template-columns:1fr}.queue-item .meta{text-align:left}
     .actions button{flex:1 1 100%}
   }
+*{box-sizing:border-box}html,body{overflow-x:hidden}input,select,textarea{max-width:100%;width:100%}
+/* ZedKa language switcher */
+header{flex-wrap:wrap}
+.lang{display:inline-flex;min-width:0;flex-wrap:wrap;justify-content:center;max-width:100%;gap:2px;border:1px solid var(--border,var(--line,#1e4630));border-radius:999px;padding:3px;background:rgba(13,31,21,.92)}
+.lang button{appearance:none;border:0;background:transparent;color:var(--muted,#a9c4b2);font:inherit;font-weight:800;font-size:.9rem;padding:7px 12px;white-space:nowrap;border-radius:999px;cursor:pointer;line-height:1.2;width:auto;margin:0}
+.lang button:hover{color:var(--green,var(--accent,#2ee06f));transform:none}
+.lang button[aria-pressed="true"]{background:var(--green,var(--accent,#22c55e));color:#04140a}
+.lang button:focus-visible{outline:2px solid var(--gold,#f4c95d);outline-offset:2px}
+@media(max-width:540px){.lang button{padding:6px 8px;font-size:.85rem}}
+[dir="rtl"] .eyebrow,[dir="rtl"] .metric small,[dir="rtl"] .col h3{letter-spacing:0}
+[dir="rtl"] th,[dir="rtl"] td{text-align:right}
+[dir="rtl"] .invoice th:last-child,[dir="rtl"] .invoice td:last-child{text-align:left}
+[dir="rtl"] .totals{margin-left:0;margin-right:auto}
+[dir="rtl"] ul{margin:8px 18px 0 0;padding-right:20px;padding-left:0}
+[dir="rtl"] input,[dir="rtl"] select,[dir="rtl"] textarea{text-align:right}
+[dir="rtl"] input[type="number"]{direction:ltr;text-align:left}
+[dir="rtl"] .queue-item{text-align:right}
+[dir="rtl"] .queue-item .meta{text-align:left}
+[dir="rtl"] pre{text-align:right}
+[dir="rtl"] #out-sheet{direction:ltr;text-align:left}
+[dir="rtl"] .stat b,[dir="rtl"] .stat strong,[dir="rtl"] .kpi b,[dir="rtl"] .ring,[dir="rtl"] .logo{direction:ltr;unicode-bidi:embed}
 </style>
-</head>
+<meta property="og:image" content="https://issamzedka.github.io/support-ticket-triage/cover.jpg"></head>
 <body>
 <main class="wrap">
   <header>
@@ -110,6 +131,7 @@
       <p class="lead">Turn incoming customer messages into prioritised, assigned tickets with SLA targets and ready-to-send English and Arabic replies — so urgent customers never wait behind routine questions.</p>
     </div>
     <div class="badge">⚡ Live workflow demo</div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true" aria-label="English" title="English"><span aria-hidden="true">🇬🇧</span> English</button><button type="button" data-lang="fr" aria-pressed="false" aria-label="Français" title="Français"><span aria-hidden="true">🇫🇷</span> Français</button><button type="button" data-lang="ar" aria-pressed="false" aria-label="العربية" title="العربية"><span aria-hidden="true">🇸🇦</span> العربية</button></div>
   </header>
 
   <section class="steps" aria-label="Automation workflow">
@@ -578,6 +600,120 @@ $("copyReplyBtn").addEventListener("click", copyReply);
 $("exportBtn").addEventListener("click", downloadCsv);
 
 loadSamples(true);
+</script>
+
+<script>
+/* ZedKa EN/FR/AR toggle: static + dynamically generated UI text.
+   Original English is kept per node/attribute, so EN restores it exactly. */
+(function(){
+"use strict";
+var I18N={"fr": {"AI Automation Workflow": "Automatisation IA — flux de travail", "Support Ticket": "Tickets d'assistance", "Triage AI": "triés par IA", "Turn incoming customer messages into prioritised, assigned tickets with SLA targets and ready-to-send English and Arabic replies — so urgent customers never wait behind routine questions.": "Transformez les messages clients entrants en tickets priorisés et assignés, avec des délais SLA et des réponses en anglais et en arabe prêtes à envoyer — pour que les clients urgents n'attendent jamais derrière les questions de routine.", "⚡ Live workflow demo": "⚡ Démo du flux en direct", "Automation workflow": "Flux d'automatisation", "1. Ticket captured": "1. Ticket capturé", "WhatsApp, email, live chat, phone or social message enters one queue.": "WhatsApp, e-mail, chat en direct, téléphone ou réseaux sociaux : tout arrive dans une seule file.", "2. AI classification": "2. Classification par IA", "Category, sentiment, urgency and confidence are detected automatically.": "Catégorie, sentiment, urgence et niveau de confiance détectés automatiquement.", "3. Team + SLA": "3. Équipe + SLA", "The ticket is routed to the right team with a clear response deadline.": "Le ticket est dirigé vers la bonne équipe avec un délai de réponse clair.", "4. Reply drafted": "4. Réponse rédigée", "Professional English and Arabic replies are ready for agent approval.": "Des réponses professionnelles en anglais et en arabe, prêtes pour validation par l'agent.", "New customer ticket": "Nouveau ticket client", "Paste a real-style customer message. The demo analyses it instantly in your browser.": "Collez un message client réaliste. La démo l'analyse instantanément dans votre navigateur.", "Customer name": "Nom du client", "Order / reference": "Commande / référence", "e.g. ORD-2048": "ex. ORD-2048", "Channel": "Canal", "Email": "E-mail", "Live chat": "Chat en direct", "Phone": "Téléphone", "Customer language": "Langue du client", "English": "Anglais", "Arabic": "Arabe", "French": "Français", "Darija": "Darija", "Mixed": "Mixte", "Customer message": "Message du client", "Run AI triage →": "Lancer le tri IA →", "Load sample tickets": "Charger des tickets d'exemple", "Triage result": "Résultat du tri", "Run the automation or select a ticket from the dashboard.": "Lancez l'automatisation ou sélectionnez un ticket dans le tableau de bord.", "Waiting": "En attente", "Category": "Catégorie", "Detected intent": "Intention détectée", "Detected customer intent": "Intention du client détectée", "Sentiment": "Sentiment", "Customer tone": "Ton du client", "Urgency": "Urgence", "Response pressure": "Pression de réponse", "Assigned team": "Équipe assignée", "Best owner": "Meilleur responsable", "Automatically assigned": "Assigné automatiquement", "SLA target": "Délai SLA visé", "First response deadline": "Délai de première réponse", "AI confidence": "Confiance de l'IA", "Next action:": "Prochaine action :", "Analyse a ticket to generate the recommended handling step.": "Analysez un ticket pour générer l'étape de traitement recommandée.", "Reply language": "Langue de la réponse", "English reply": "Réponse en anglais", "الرد بالعربية": "Réponse en arabe", "Your drafted reply will appear here.": "Votre brouillon de réponse apparaîtra ici.", "Copy reply": "Copier la réponse", "Download tickets CSV": "Télécharger les tickets en CSV", "Support dashboard": "Tableau de bord support", "Sample queue included. Click any ticket to inspect its triage and reply draft. New analysed tickets are added automatically.": "File d'exemple incluse. Cliquez sur un ticket pour voir son tri et son brouillon de réponse. Les nouveaux tickets analysés s'ajoutent automatiquement.", "Total tickets": "Total des tickets", "P1 critical": "P1 critique", "P2 high": "P2 élevée", "Negative sentiment": "Sentiment négatif", "Fastest SLA": "SLA le plus rapide", "Clear queue": "Vider la file", "Built as an e-commerce customer-service automation demo • Human approval stays in control before any reply is sent.": "Conçu comme démo d'automatisation du service client e-commerce • La validation humaine reste aux commandes avant tout envoi.", "Copied ✓": "Copié ✓", "Refund / Return": "Remboursement / retour", "Delivery / Shipping": "Livraison / expédition", "Payment / Billing": "Paiement / facturation", "Product / Quality": "Produit / qualité", "Account / Login": "Compte / connexion", "Order Change / Cancellation": "Modification / annulation de commande", "General Inquiry": "Demande générale", "Billing & Refunds": "Facturation et remboursements", "Logistics": "Logistique", "Payments": "Paiements", "Quality Assurance": "Assurance qualité", "Technical Support": "Support technique", "Order Operations": "Opérations commandes", "Customer Support": "Service client", "😡 Frustrated": "😡 Frustré", "😟 Negative": "😟 Négatif", "😊 Positive": "😊 Positif", "😐 Neutral": "😐 Neutre", "Escalation risk — acknowledge first": "Risque d'escalade — reconnaître d'abord", "Needs empathy and a clear fix": "Besoin d'empathie et d'une solution claire", "Friendly tone": "Ton amical", "Factual customer tone": "Ton factuel", "P1 · Critical": "P1 · Critique", "P2 · High": "P2 · Élevée", "P3 · Medium": "P3 · Moyenne", "P4 · Low": "P4 · Basse", "🔴 Critical": "🔴 Critique", "🟠 High": "🟠 Élevée", "🟡 Medium": "🟡 Moyenne", "🟢 Low": "🟢 Basse", "1 hour": "1 heure", "Verify payment and return eligibility, then confirm the refund amount and timeline to the customer.": "Vérifiez le paiement et l'éligibilité au retour, puis confirmez au client le montant et le délai du remboursement.", "Check carrier tracking immediately and send the customer a concrete delivery update, not a generic apology.": "Vérifiez immédiatement le suivi du transporteur et envoyez au client une information concrète sur la livraison, pas des excuses génériques.", "Review the payment record and confirm whether the charge succeeded, failed, or needs reversal.": "Examinez l'enregistrement du paiement et confirmez si le débit a réussi, échoué ou doit être annulé.", "Request a clear photo if needed, compare it with the order, and offer replacement or return according to policy.": "Demandez une photo claire si besoin, comparez-la à la commande et proposez un remplacement ou un retour selon la politique en vigueur.", "Verify identity safely and guide the customer through account recovery without asking for their password.": "Vérifiez l'identité en toute sécurité et guidez le client dans la récupération du compte sans lui demander son mot de passe.", "Check whether the order has shipped; if not, apply the change and confirm the updated details in writing.": "Vérifiez si la commande est déjà expédiée ; sinon, appliquez le changement et confirmez les nouvelles informations par écrit.", "Answer the question directly and include the next step or product link the customer needs.": "Répondez directement à la question et incluez la prochaine étape ou le lien produit dont le client a besoin.", "No tickets yet. Run AI triage or load the sample queue.": "Aucun ticket pour le moment. Lancez le tri IA ou chargez la file d'exemple.", "Queue cleared. Run AI triage or load sample tickets.": "File vidée. Lancez le tri IA ou chargez des tickets d'exemple.", "No tickets to export": "Aucun ticket à exporter", "CSV downloaded ✓": "CSV téléchargé ✓", "Analyse a ticket first": "Analysez d'abord un ticket", "Reply copied ✓": "Réponse copiée ✓", "Sample tickets loaded ✓": "Tickets d'exemple chargés ✓"}, "ar": {"AI Automation Workflow": "الأنظمة الذكية — سير العمل", "Support Ticket": "فرز تذاكر الدعم", "Triage AI": "بالذكاء الاصطناعي", "Turn incoming customer messages into prioritised, assigned tickets with SLA targets and ready-to-send English and Arabic replies — so urgent customers never wait behind routine questions.": "حوّل رسائل العملاء الواردة إلى تذاكر مصنّفة حسب الأولوية ومُسندة إلى الفرق المناسبة، مع أهداف SLA وردود جاهزة بالإنجليزية والعربية — حتى لا ينتظر العملاء العاجلون خلف الأسئلة العادية أبداً.", "⚡ Live workflow demo": "⚡ عرض حي لسير العمل", "Automation workflow": "سير عمل النظام الذكي", "1. Ticket captured": "1. تم استلام التذكرة", "WhatsApp, email, live chat, phone or social message enters one queue.": "واتساب والبريد الإلكتروني والمحادثة المباشرة والهاتف ووسائل التواصل — كلها تصل إلى قائمة واحدة.", "2. AI classification": "2. التصنيف بالذكاء الاصطناعي", "Category, sentiment, urgency and confidence are detected automatically.": "يتم اكتشاف الفئة والمشاعر والإلحاح ودرجة الثقة تلقائياً.", "3. Team + SLA": "3. الفريق + SLA", "The ticket is routed to the right team with a clear response deadline.": "تُوجَّه التذكرة إلى الفريق المناسب مع موعد نهائي واضح للرد.", "4. Reply drafted": "4. صياغة الرد", "Professional English and Arabic replies are ready for agent approval.": "ردود احترافية بالإنجليزية والعربية جاهزة لاعتماد الموظف.", "New customer ticket": "تذكرة عميل جديدة", "Paste a real-style customer message. The demo analyses it instantly in your browser.": "الصق رسالة عميل واقعية. سيحلّلها العرض فوراً في متصفحك.", "Customer name": "اسم العميل", "Order / reference": "الطلب / المرجع", "e.g. ORD-2048": "مثال: ORD-2048", "Channel": "القناة", "Email": "البريد الإلكتروني", "Live chat": "المحادثة المباشرة", "Phone": "الهاتف", "Customer language": "لغة العميل", "English": "الإنجليزية", "Arabic": "العربية", "French": "الفرنسية", "Darija": "الدارجة", "Mixed": "مختلطة", "Customer message": "رسالة العميل", "Run AI triage →": "تشغيل الفرز بالذكاء الاصطناعي ←", "Load sample tickets": "تحميل تذاكر تجريبية", "Triage result": "نتيجة الفرز", "Run the automation or select a ticket from the dashboard.": "شغّل النظام أو اختر تذكرة من لوحة المتابعة.", "Waiting": "في الانتظار", "Category": "الفئة", "Detected intent": "النية المكتشفة", "Detected customer intent": "نية العميل المكتشفة", "Sentiment": "المشاعر", "Customer tone": "نبرة العميل", "Urgency": "الإلحاح", "Response pressure": "ضغط سرعة الرد", "Assigned team": "الفريق المسؤول", "Best owner": "الجهة الأنسب للمتابعة", "Automatically assigned": "تم الإسناد تلقائياً", "SLA target": "هدف SLA", "First response deadline": "الموعد النهائي للرد الأول", "AI confidence": "ثقة الذكاء الاصطناعي", "Next action:": "الخطوة التالية:", "Analyse a ticket to generate the recommended handling step.": "حلّل تذكرة لإنشاء خطوة المعالجة الموصى بها.", "Reply language": "لغة الرد", "English reply": "الرد بالإنجليزية", "الرد بالعربية": "الرد بالعربية", "Your drafted reply will appear here.": "ستظهر مسودة الرد هنا.", "Copy reply": "نسخ الرد", "Download tickets CSV": "تنزيل التذاكر بصيغة CSV", "Support dashboard": "لوحة متابعة الدعم", "Sample queue included. Click any ticket to inspect its triage and reply draft. New analysed tickets are added automatically.": "تتضمن الصفحة قائمة تجريبية. اضغط أي تذكرة لعرض فرزها ومسودة الرد عليها. تُضاف التذاكر الجديدة المحلّلة تلقائياً.", "Total tickets": "مجموع التذاكر", "P1 critical": "P1 حرجة", "P2 high": "P2 عالية", "Negative sentiment": "مشاعر سلبية", "Fastest SLA": "أسرع SLA", "Clear queue": "مسح القائمة", "Built as an e-commerce customer-service automation demo • Human approval stays in control before any reply is sent.": "صُمم كعرض للأنظمة الذكية في خدمة عملاء التجارة الإلكترونية • يبقى اعتماد الإنسان هو المتحكم قبل إرسال أي رد.", "Copied ✓": "تم النسخ ✓", "Refund / Return": "الاسترداد / الإرجاع", "Delivery / Shipping": "التوصيل / الشحن", "Payment / Billing": "الدفع / الفوترة", "Product / Quality": "المنتج / الجودة", "Account / Login": "الحساب / تسجيل الدخول", "Order Change / Cancellation": "تغيير الطلب / إلغاؤه", "General Inquiry": "استفسار عام", "Billing & Refunds": "الفوترة والاسترداد", "Logistics": "اللوجستيات", "Payments": "المدفوعات", "Quality Assurance": "ضمان الجودة", "Technical Support": "الدعم التقني", "Order Operations": "عمليات الطلبات", "Customer Support": "خدمة العملاء", "😡 Frustrated": "😡 محبط", "😟 Negative": "😟 سلبي", "😊 Positive": "😊 إيجابي", "😐 Neutral": "😐 محايد", "Escalation risk — acknowledge first": "خطر التصعيد — ابدأ بالاعتراف بالمشكلة", "Needs empathy and a clear fix": "يحتاج إلى تعاطف وحل واضح", "Friendly tone": "نبرة ودية", "Factual customer tone": "نبرة واقعية هادئة", "P1 · Critical": "P1 · حرجة", "P2 · High": "P2 · عالية", "P3 · Medium": "P3 · متوسطة", "P4 · Low": "P4 · منخفضة", "🔴 Critical": "🔴 حرجة", "🟠 High": "🟠 عالية", "🟡 Medium": "🟡 متوسطة", "🟢 Low": "🟢 منخفضة", "1 hour": "ساعة واحدة", "Verify payment and return eligibility, then confirm the refund amount and timeline to the customer.": "تحقق من الدفع وأهلية الإرجاع، ثم أكّد للعميل مبلغ الاسترداد ومدته.", "Check carrier tracking immediately and send the customer a concrete delivery update, not a generic apology.": "تحقق فوراً من تتبع شركة الشحن وأرسل للعميل تحديثاً ملموساً عن التوصيل، لا اعتذاراً عاماً.", "Review the payment record and confirm whether the charge succeeded, failed, or needs reversal.": "راجع سجل الدفع وأكّد ما إذا كان الخصم قد نجح أو فشل أو يحتاج إلى إلغاء.", "Request a clear photo if needed, compare it with the order, and offer replacement or return according to policy.": "اطلب صورة واضحة عند الحاجة، وقارنها بالطلب، واعرض الاستبدال أو الإرجاع وفق السياسة المعتمدة.", "Verify identity safely and guide the customer through account recovery without asking for their password.": "تحقق من الهوية بأمان ووجّه العميل لاسترجاع حسابه دون أن تطلب كلمة المرور.", "Check whether the order has shipped; if not, apply the change and confirm the updated details in writing.": "تحقق مما إذا كان الطلب قد شُحن؛ وإن لم يكن، طبّق التغيير وأكّد التفاصيل المحدّثة كتابةً.", "Answer the question directly and include the next step or product link the customer needs.": "أجب عن السؤال مباشرة وأضف الخطوة التالية أو رابط المنتج الذي يحتاجه العميل.", "No tickets yet. Run AI triage or load the sample queue.": "لا توجد تذاكر بعد. شغّل الفرز بالذكاء الاصطناعي أو حمّل القائمة التجريبية.", "Queue cleared. Run AI triage or load sample tickets.": "تم مسح القائمة. شغّل الفرز بالذكاء الاصطناعي أو حمّل تذاكر تجريبية.", "No tickets to export": "لا توجد تذاكر للتصدير", "CSV downloaded ✓": "تم تنزيل ملف CSV ✓", "Analyse a ticket first": "حلّل تذكرة أولاً", "Reply copied ✓": "تم نسخ الرد ✓", "Sample tickets loaded ✓": "تم تحميل التذاكر التجريبية ✓"}},PATTERNS={"fr": [[" — Refund\\ /\\ Return$", "", " — Remboursement / retour"], [" — Delivery\\ /\\ Shipping$", "", " — Livraison / expédition"], [" — Payment\\ /\\ Billing$", "", " — Paiement / facturation"], [" — Product\\ /\\ Quality$", "", " — Produit / qualité"], [" — Account\\ /\\ Login$", "", " — Compte / connexion"], [" — Order\\ Change\\ /\\ Cancellation$", "", " — Modification / annulation de commande"], [" — General\\ Inquiry$", "", " — Demande générale"], ["^(\\d+) hours$", "", "$1 heures"], ["^SLA (\\d+) hours$", "", "SLA $1 heures"], ["^SLA 1 hour$", "", "SLA 1 heure"], ["^Triage score (\\d+)/100$", "", "Score de tri $1/100"], ["• Score (\\d+)/100$", "", "• Score $1/100"], ["• Email •", "g", "• E-mail •"], ["• Live chat •", "g", "• Chat en direct •"], ["• Phone •", "g", "• Téléphone •"], ["• English( •|$)", "g", "• Anglais$1"], ["• Arabic( •|$)", "g", "• Arabe$1"], ["• French( •|$)", "g", "• Français$1"], ["• Mixed( •|$)", "g", "• Mixte$1"], ["^(SUP-\\d+) triaged ✓$", "", "$1 trié ✓"], ["^Due ([A-Z][a-z]{2}) (\\d+), (\\d+), (\\d+:\\d+) AM$", "", "Échéance : $2 $1 $3 à $4 du matin"], ["^Due ([A-Z][a-z]{2}) (\\d+), (\\d+), (\\d+:\\d+) PM$", "", "Échéance : $2 $1 $3 à $4 de l'après-midi"], ["\\bJan\\b", "g", "janv."], ["\\bFeb\\b", "g", "févr."], ["\\bMar\\b", "g", "mars"], ["\\bApr\\b", "g", "avr."], ["\\bMay\\b", "g", "mai"], ["\\bJun\\b", "g", "juin"], ["\\bJul\\b", "g", "juil."], ["\\bAug\\b", "g", "août"], ["\\bSep\\b", "g", "sept."], ["\\bOct\\b", "g", "oct."], ["\\bNov\\b", "g", "nov."], ["\\bDec\\b", "g", "déc."], ["^Due ", "", "Échéance : "]], "ar": [[" — Refund\\ /\\ Return$", "", " — الاسترداد / الإرجاع"], [" — Delivery\\ /\\ Shipping$", "", " — التوصيل / الشحن"], [" — Payment\\ /\\ Billing$", "", " — الدفع / الفوترة"], [" — Product\\ /\\ Quality$", "", " — المنتج / الجودة"], [" — Account\\ /\\ Login$", "", " — الحساب / تسجيل الدخول"], [" — Order\\ Change\\ /\\ Cancellation$", "", " — تغيير الطلب / إلغاؤه"], [" — General\\ Inquiry$", "", " — استفسار عام"], ["^(\\d+) hours$", "", "$1 ساعات"], ["^SLA (\\d+) hours$", "", "SLA $1 ساعات"], ["^SLA 1 hour$", "", "SLA ساعة واحدة"], ["^Triage score (\\d+)/100$", "", "درجة الفرز $1/100"], ["• Score (\\d+)/100$", "", "• الدرجة $1/100"], ["• Email •", "g", "• البريد الإلكتروني •"], ["• Live chat •", "g", "• المحادثة المباشرة •"], ["• Phone •", "g", "• الهاتف •"], ["• English( •|$)", "g", "• الإنجليزية$1"], ["• Arabic( •|$)", "g", "• العربية$1"], ["• French( •|$)", "g", "• الفرنسية$1"], ["• Mixed( •|$)", "g", "• مختلطة$1"], ["^(SUP-\\d+) triaged ✓$", "", "تم فرز $1 ✓"], ["^Due ([A-Z][a-z]{2}) (\\d+), (\\d+), (\\d+:\\d+) AM$", "", "الموعد النهائي: $2 $1 $3، $4 صباحاً"], ["^Due ([A-Z][a-z]{2}) (\\d+), (\\d+), (\\d+:\\d+) PM$", "", "الموعد النهائي: $2 $1 $3، $4 مساءً"], ["\\bJan\\b", "g", "يناير"], ["\\bFeb\\b", "g", "فبراير"], ["\\bMar\\b", "g", "مارس"], ["\\bApr\\b", "g", "أبريل"], ["\\bMay\\b", "g", "مايو"], ["\\bJun\\b", "g", "يونيو"], ["\\bJul\\b", "g", "يوليو"], ["\\bAug\\b", "g", "أغسطس"], ["\\bSep\\b", "g", "سبتمبر"], ["\\bOct\\b", "g", "أكتوبر"], ["\\bNov\\b", "g", "نوفمبر"], ["\\bDec\\b", "g", "ديسمبر"], ["^Due ", "", "الموعد النهائي: "]]},META={"en": {"title": "Support Ticket Triage AI — Workflow Automation Demo", "langLabel": "Language", "desc": "AI-style support ticket triage: classify category, priority, sentiment and SLA, assign the right team, and draft English and Arabic replies."}, "fr": {"title": "Tri des tickets d'assistance par IA — Démo d'automatisation", "langLabel": "Langue", "desc": "Tri de tickets d'assistance par IA : catégorie, priorité, sentiment et SLA, assignation à la bonne équipe et brouillons de réponses en anglais et en arabe."}, "ar": {"title": "فرز تذاكر الدعم بالذكاء الاصطناعي — عرض للأنظمة الذكية", "langLabel": "اللغة", "desc": "فرز تذاكر الدعم بالذكاء الاصطناعي: تصنيف الفئة والأولوية والمشاعر وSLA، والإسناد إلى الفريق المناسب، وصياغة ردود بالإنجليزية والعربية."}},EXCLUDE="";
+var cur="en",tracked=[],attrTracked=[],btns=[].slice.call(document.querySelectorAll(".lang button[data-lang]"));
+/* Options without a value attribute would otherwise change value when their
+   label is translated, which could alter demo logic (e.g. channel scoring).
+   Pin each such option's value to its original English label first. */
+[].slice.call(document.querySelectorAll("option")).forEach(function(o){
+  if(!o.hasAttribute("value"))o.setAttribute("value",o.textContent.trim());});
+function excluded(el){
+  return !el||!!el.closest("script,style,textarea,.lang"+(EXCLUDE?","+EXCLUDE:""));}
+function translate(s,l){
+  if(l==="en"||!s||!s.trim())return s;
+  var dict=I18N[l]||{},trim=s.trim(),key=trim.replace(/\s+/g," ");
+  if(Object.prototype.hasOwnProperty.call(dict,trim)||Object.prototype.hasOwnProperty.call(dict,key)){
+    var v=Object.prototype.hasOwnProperty.call(dict,trim)?dict[trim]:dict[key];
+    return s.match(/^\s*/)[0]+v+s.match(/\s*$/)[0];}
+  var out=s,pats=PATTERNS[l]||[];
+  for(var i=0;i<pats.length;i++){out=out.replace(new RegExp(pats[i][0],pats[i][1]||"g"),pats[i][2]);}
+  return out;}
+function revOrig(s){
+  /* If the app restores a label it read while translated (e.g. copy buttons),
+     map the translated value back to its English original. */
+  if(cur==="en")return s;
+  var dict=I18N[cur]||{},trim=s.trim();
+  for(var k in dict)if(dict[k]===trim)
+    return s.match(/^\s*/)[0]+k+s.match(/\s*$/)[0];
+  return s;}
+function trackText(n){
+  for(var i=0;i<tracked.length;i++)if(tracked[i].n===n)return tracked[i];
+  var it={n:n,orig:revOrig(n.nodeValue),applied:n.nodeValue};tracked.push(it);return it;}
+function collectText(root){
+  if(root.nodeType===3){if(root.nodeValue.trim()&&!excluded(root.parentElement))trackText(root);return;}
+  if(root.nodeType!==1||excluded(root))return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    return (n.nodeValue.trim()&&!excluded(n.parentElement))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;}});
+  while(w.nextNode())trackText(w.currentNode);}
+var ATTRS=["placeholder","aria-label","title","alt"];
+function collectAttrs(root){
+  var els=[];
+  if(root.nodeType===1){els.push(root);
+    [].slice.call(root.querySelectorAll("[placeholder],[aria-label],[title],[alt]")).forEach(function(e){els.push(e);});}
+  els.forEach(function(el){
+    if(excluded(el))return;
+    ATTRS.forEach(function(a){
+      if(!el.hasAttribute(a))return;
+      for(var i=0;i<attrTracked.length;i++)
+        if(attrTracked[i].el===el&&attrTracked[i].a===a)return;
+      attrTracked.push({el:el,a:a,orig:el.getAttribute(a),applied:el.getAttribute(a)});});});}
+function apply(){
+  tracked=tracked.filter(function(it){return it.n.isConnected;});
+  tracked.forEach(function(it){
+    var v=translate(it.orig,cur);
+    if(it.n.nodeValue!==v)it.n.nodeValue=v;
+    it.applied=v;});
+  attrTracked=attrTracked.filter(function(it){return it.el.isConnected;});
+  attrTracked.forEach(function(it){
+    var v=translate(it.orig,cur);
+    if(it.el.getAttribute(it.a)!==v)it.el.setAttribute(it.a,v);
+    it.applied=v;});}
+var observer=new MutationObserver(function(muts){
+  observer.disconnect();
+  muts.forEach(function(m){
+    if(m.type==="characterData"){
+      var n=m.target;
+      if(!n.nodeValue.trim()||excluded(n.parentElement))return;
+      var it=trackText(n);
+      if(n.nodeValue!==it.applied)it.orig=revOrig(n.nodeValue);
+    }else if(m.type==="attributes"){
+      var el=m.target;
+      if(excluded(el)||ATTRS.indexOf(m.attributeName)<0)return;
+      collectAttrs(el);
+      attrTracked.forEach(function(it){
+        if(it.el===el&&it.a===m.attributeName&&el.getAttribute(it.a)!==it.applied)
+          it.orig=el.getAttribute(it.a);});
+    }else{
+      [].slice.call(m.addedNodes).forEach(function(node){collectText(node);collectAttrs(node);});
+    }});
+  apply();observe();});
+function observe(){
+  observer.observe(document.body,{childList:true,subtree:true,characterData:true,
+    attributes:true,attributeFilter:ATTRS});}
+function setLang(l,fromClick){
+  if(["en","fr","ar"].indexOf(l)<0)l="en";
+  cur=l;
+  document.documentElement.lang=l;
+  document.documentElement.dir=(l==="ar")?"rtl":"ltr";
+  observer.disconnect();apply();observe();
+  var m=META[l];
+  if(m){document.title=m.title;
+    var md=document.querySelector('meta[name="description"]');
+    if(md)md.setAttribute("content",m.desc);
+    var sw=document.querySelector(".lang");
+    if(sw)sw.setAttribute("aria-label",m.langLabel);}
+  btns.forEach(function(b){b.setAttribute("aria-pressed",b.dataset.lang===l?"true":"false");});
+  try{localStorage.setItem("zedkaLang",l);}catch(e){}
+  if(fromClick){try{var u=new URL(location.href);u.searchParams.set("lang",l);
+    history.replaceState(null,"",u);}catch(e){}}}
+btns.forEach(function(b){b.addEventListener("click",function(){setLang(b.dataset.lang,true);});});
+/* Translate known alert() messages too, without touching their logic. */
+var nativeAlert=window.alert;
+window.alert=function(msg){nativeAlert.call(window,translate(String(msg),cur));};
+collectText(document.body);collectAttrs(document.body);
+var start="en";
+try{var q=new URLSearchParams(location.search).get("lang");
+  start=q||localStorage.getItem("zedkaLang")||"en";}catch(e){}
+setLang(start,false);
+observe();
+})();
 </script>
 </body>
 </html>
